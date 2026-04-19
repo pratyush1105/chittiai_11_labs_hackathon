@@ -4,6 +4,7 @@ import * as React from "react"
 import { ChevronDown, Check, Shield, Zap, Ban } from "lucide-react"
 import { Preference } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { updatePreference } from "@/lib/api"
 
 interface CategoryRowProps {
   preference: Preference
@@ -27,7 +28,7 @@ const categoryIcons: Record<string, string> = {
 
 export function CategoryRow({ preference, todayCount }: CategoryRowProps) {
   const [isOpen, setIsOpen] = React.useState(false)
-  const [currentMode, setCurrentMode] = React.useState(preference.mode)
+  const [currentMode, setCurrentMode] = React.useState(preference.routed_mode)
   
   const dropdownRef = React.useRef<HTMLDivElement>(null)
 
@@ -62,12 +63,19 @@ export function CategoryRow({ preference, todayCount }: CategoryRowProps) {
 
         {isOpen && (
           <div className="absolute right-0 z-50 mt-1 w-48 overflow-hidden rounded-lg border border-border-subtle bg-surface-elevated shadow-xl animate-in fade-in zoom-in-95 duration-200">
-            {(Object.keys(modeLabels) as Preference['mode'][]).map((mode) => (
+            {(Object.keys(modeLabels) as Preference['routed_mode'][]).map((mode) => (
               <button
                 key={mode}
-                onClick={() => {
-                   setCurrentMode(mode)
+                onClick={async () => {
+                   const previousMode = currentMode
+                   setCurrentMode(mode) // Optimistic update
                    setIsOpen(false)
+                   try {
+                     await updatePreference(preference.category, mode)
+                   } catch (err) {
+                     console.error('Failed to update preference:', err)
+                     setCurrentMode(previousMode) // Rollback on error
+                   }
                 }}
                 className={cn(
                   "flex w-full items-center justify-between px-4 py-3 text-sm font-semibold transition-colors hover:bg-background",

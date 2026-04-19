@@ -1,12 +1,12 @@
 import { Preference, Call } from './types'
 
 export const mockPreferences: Preference[] = [
-  { category: 'delivery', mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' },
-  { category: 'work', mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' },
-  { category: 'family', mode: 'ring_through', updated_at: '2026-04-18T16:00:00Z' },
-  { category: 'financial', mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' },
-  { category: 'sales', mode: 'block', updated_at: '2026-04-18T16:00:00Z' },
-  { category: 'unknown', mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' }
+  { category: 'delivery', routed_mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' },
+  { category: 'work', routed_mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' },
+  { category: 'family', routed_mode: 'ring_through', updated_at: '2026-04-18T16:00:00Z' },
+  { category: 'financial', routed_mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' },
+  { category: 'sales', routed_mode: 'block', updated_at: '2026-04-18T16:00:00Z' },
+  { category: 'unknown', routed_mode: 'handle_sms', updated_at: '2026-04-18T16:00:00Z' }
 ];
 
 export const mockCalls: Call[] = [

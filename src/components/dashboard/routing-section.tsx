@@ -13,7 +13,7 @@ interface RoutingSectionProps {
 export function RoutingSection({ preferences, calls }: RoutingSectionProps) {
   // Mocking today counts based on total historical categories or random for demo
   const getTodayCount = (category: string) => {
-    return calls.filter(c => c.category === category).length + Math.floor(Math.random() * 3)
+    return calls.filter(c => c.category === category).length
   }
 
   return (

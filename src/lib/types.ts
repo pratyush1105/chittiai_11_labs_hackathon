@@ -1,6 +1,6 @@
 export interface Preference {
   category: 'delivery' | 'work' | 'family' | 'financial' | 'sales' | 'unknown';
-  mode: 'handle_sms' | 'ring_through' | 'block';
+  routed_mode: 'handle_sms' | 'ring_through' | 'block';
   updated_at: string;
 }
 

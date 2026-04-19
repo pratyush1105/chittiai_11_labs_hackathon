@@ -1,0 +1,32 @@
+[
+  {
+    "category": "delivery",
+    "routed_mode": "handle_sms",
+    "updated_at": "2026-04-19T09:57:31.240Z"
+  },
+  {
+    "category": "work",
+    "routed_mode": "handle_sms",
+    "updated_at": "2026-04-19T09:57:31.240Z"
+  },
+  {
+    "category": "family",
+    "routed_mode": "ring_through",
+    "updated_at": "2026-04-19T09:57:31.240Z"
+  },
+  {
+    "category": "financial",
+    "routed_mode": "handle_sms",
+    "updated_at": "2026-04-19T09:57:31.240Z"
+  },
+  {
+    "category": "sales",
+    "routed_mode": "block",
+    "updated_at": "2026-04-19T09:57:31.240Z"
+  },
+  {
+    "category": "unknown",
+    "routed_mode": "handle_sms",
+    "updated_at": "2026-04-19T09:57:31.240Z"
+  }
+]
