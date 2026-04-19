@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server';
 import { getCallById, saveCall } from '@/lib/storage';
 
 export async function POST(request: Request) {
+  const timestamp = new Date().toISOString();
   try {
     const body = await request.json();
-    const { conversation_id, transcript_snippet, phase } = body;
+    console.log(`[${timestamp}] Call Event Received:`, JSON.stringify(body, null, 2));
 
-    const id = conversation_id || body.parameters?.conversation_id;
+    const id = body.conversation_id || body.parameters?.conversation_id || body.call_id || body.id;
     if (!id) {
       return NextResponse.json({ error: 'Missing conversation_id' }, { status: 400 });
     }
@@ -16,15 +17,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Call not found' }, { status: 404 });
     }
 
+    const snippet = body.transcript_snippet || body.text || body.message || '';
+    const phase = body.phase || body.status || existingCall.phase;
+
     const updatedCall = {
       ...existingCall,
-      transcript: transcript_snippet ? (existingCall.transcript ? `${existingCall.transcript}\n${transcript_snippet}` : transcript_snippet) : existingCall.transcript,
-      phase: phase || existingCall.phase
+      transcript: snippet ? (existingCall.transcript ? `${existingCall.transcript}\n${snippet}` : snippet) : existingCall.transcript,
+      phase: phase
     };
 
     await saveCall(updatedCall);
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (err) {
+    console.error(`[${timestamp}] Call Event error:`, err);
     return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 }

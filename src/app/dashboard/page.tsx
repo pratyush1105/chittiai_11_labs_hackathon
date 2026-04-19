@@ -16,6 +16,7 @@ export default function DashboardPage() {
   const [preferences, setPreferences] = React.useState<Preference[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
+  const [isDataLoaded, setIsDataLoaded] = React.useState(false)
 
   const fetchData = React.useCallback(async (showLoading = false) => {
     if (showLoading) setIsLoading(true)
@@ -27,43 +28,38 @@ export default function DashboardPage() {
       setPreferences(prefsData)
       setCalls(callsData)
       setError(null)
+      setIsDataLoaded(true)
     } catch (err) {
-      console.error('Failed to load dashboard data:', err)
-      setError('Backend unreachable. Using fallback state.')
-      if (preferences.length === 0) setPreferences(mockPreferences)
-      if (calls.length === 0) setCalls(mockCalls)
+      console.error('Dashboard Fetch [PRODUCTION]:', err)
+      // Only set error if we have NO data yet
+      if (!isDataLoaded) {
+        setError('System Connection Offline. Verifying protocol...')
+        setPreferences(mockPreferences)
+        setCalls(mockCalls)
+      } else {
+        // Just log internal polling glitch
+        console.warn('Sync delayed. Re-establishing connection...');
+      }
     } finally {
       if (showLoading) setIsLoading(false)
     }
-  }, [preferences.length, calls.length])
+  }, [isDataLoaded])
 
   React.useEffect(() => {
     fetchData(true)
-    
-    // Poll every 3 seconds for hackathon demo feel
     const interval = setInterval(() => fetchData(false), 3000)
     return () => clearInterval(interval)
   }, [fetchData])
 
   const activeCall = calls.find(c => c.phase !== 'ended')
-  
-  // Calculate real stats
+  const aiHandled = calls.filter(c => c.phase === 'ended' && c.routed_mode === 'handle_sms').length
   const totalCallsToday = calls.filter(c => {
     const start = new Date(c.started_at).getTime()
     const today = new Date().setHours(0,0,0,0)
     return start >= today
   }).length
-
-  const aiHandled = calls.filter(c => c.phase === 'ended' && c.routed_mode === 'handle_sms').length
   const escalatingCount = calls.filter(c => c.phase === 'escalating').length
   const blockedCount = calls.filter(c => c.phase === 'blocked').length
-
-  const stats = [
-    { label: "Daily Screening", value: isLoading ? "..." : String(totalCallsToday), icon: PhoneCall, color: "text-primary/70" },
-    { label: "AI Handled", value: isLoading ? "..." : String(aiHandled), icon: ShieldCheck, color: "text-primary/70" },
-    { label: "Immediate Escalate", value: String(escalatingCount), icon: Zap, color: "text-warning/70" },
-    { label: "Protocol Blocked", value: String(blockedCount), icon: Mail, color: "text-danger/70" },
-  ]
 
   if (isLoading) {
     return (
@@ -88,13 +84,18 @@ export default function DashboardPage() {
           
           {error && (
              <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-2 text-[10px] font-bold text-primary uppercase tracking-[0.2em] text-center max-w-md mx-auto">
-               System Mode : Local Standby ( {error} )
+               {error}
              </div>
           )}
 
           {/* KPI Signal Row */}
           <div className="grid grid-cols-2 gap-x-12 gap-y-8 lg:grid-cols-4 border-b border-border-subtle pb-8">
-            {stats.map((stat) => (
+            {[
+              { label: "Daily Screening", value: String(totalCallsToday), icon: PhoneCall, color: "text-primary/70" },
+              { label: "AI Handled", value: String(aiHandled), icon: ShieldCheck, color: "text-primary/70" },
+              { label: "Immediate Escalate", value: String(escalatingCount), icon: Zap, color: "text-warning/70" },
+              { label: "Protocol Blocked", value: String(blockedCount), icon: Mail, color: "text-danger/70" },
+            ].map((stat) => (
               <div key={stat.label} className="group flex items-baseline gap-4 transition-opacity hover:opacity-100 opacity-95">
                 <div className="flex flex-col">
                   <span className="text-sm font-bold uppercase tracking-widest text-secondary-text/60 mb-1 leading-tight">
@@ -112,8 +113,6 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-            
-            {/* Main Column */}
             <div className="flex flex-col gap-12 lg:col-span-8">
               {activeCall ? (
                 <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
@@ -130,15 +129,12 @@ export default function DashboardPage() {
                   </p>
                 </div>
               )}
-
               <RecentCallsList calls={calls} />
             </div>
 
-            {/* Sidebar Column */}
             <div className="lg:col-span-4 space-y-12">
               <div className="sticky top-24 space-y-12">
                 <RoutingSection preferences={preferences} calls={calls} />
-                
                 <div className="p-6 border border-border-subtle bg-surface/30 rounded-lg space-y-4">
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={14} className="text-primary" />
@@ -147,13 +143,11 @@ export default function DashboardPage() {
                   <p className="text-sm font-medium leading-relaxed text-secondary-text/80">
                     Your "Financial" routing is set to <span className="text-foreground underline underline-offset-4 decoration-primary/30">
                       {preferences.find(p => p.category === 'financial')?.routed_mode.replace('_', ' ') || 'Screening'}
-                    </span>. This bypasses screening for banking institutions.
+                    </span>.
                   </p>
-                  <button className="text-sm font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors">Adjust Access Rights</button>
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </main>
